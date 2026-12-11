@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# tk: tiny ticket tool for the Manager + Worker team. Run it from the project root.
+# Tickets are tickets/T-0001.md, T-0002.md, ... The board (tickets/board.md) is rebuilt on every change.
+set -eu
+D=tickets
+TAB=$(printf '\t')
+now()    { date '+%Y-%m-%d %H:%M'; }
+die()    { echo "tk: $*" >&2; exit 1; }
+tfile()  { [ -f "$D/$1.md" ] || die "no ticket $1"; echo "$D/$1.md"; }
+title()  { sed -n '1s/^# [^ ]* · //p' "$1"; }
+get()    { awk -v k="$2: " '/^## /{exit} index($0,k)==1{print substr($0,length(k)+1); exit}' "$1"; }
+setf()   { K="$2: " V="$3" awk '/^## /{b=1} !b && index($0,ENVIRON["K"])==1{print ENVIRON["K"] ENVIRON["V"]; next} {print}' "$1" > "$1.tmp" && mv "$1.tmp" "$1"; }
+addlog() { printf -- '- %s · %s\n' "$(now)" "$2" >> "$1"; }
+
+board() {
+  mkdir -p "$D"; x="$D/.board.tmp"; : > "$x"
+  set -- "$D"/T-*.md
+  if [ -f "$1" ]; then
+    awk '
+      function flush() { if (id != "") printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", u, id, s, ti, w, n, c }
+      FNR == 1 { flush(); b = 0; id = $2; ti = $0; sub(/^# [^ ]* · /, "", ti); s = "-"; u = "-"; w = "-"; n = "-"; c = "-"; next }
+      /^## / { b = 1 }
+      b { next }
+      /^Status: /  { s = substr($0, 9) }
+      /^Who: /     { w = substr($0, 6) }
+      /^Note: /    { n = substr($0, 7) }
+      /^Updated: / { u = substr($0, 10) }
+      /^Commit: /  { c = substr($0, 9) }
+      END { flush() }' "$@" | sort -t "$TAB" -k2,2 > "$x"
+  fi
+  {
+    printf '# Board · %s\nUpdated: %s\n\n' "$(basename "$PWD")" "$(now)"
+    awk -F "$TAB" -v t="$(date '+%Y-%m-%d')" '
+      function sec(name, key) { printf "## %s\n%s\n", name, (r[key] == "" ? "- (none)\n" : r[key]) }
+      { r[$3] = r[$3] "- " $2 " · " $4 " · " $5 " · " $6 "\n" }
+      $3 == "done" && substr($1, 1, 10) == t { d = d (d == "" ? "" : ", ") $2 }
+      $3 == "in-progress" || $3 == "testing" || $3 == "security-check" { m = m (m == "" ? "" : ", ") $2 " (" $3 ")" }
+      $3 == "waiting-human" { k = k (k == "" ? "" : ", ") $2 " (" $6 ")" }
+      END {
+        printf "## Today · %s\n- Done: %s\n- Moving: %s\n- Needs human: %s\n\n", t, (d == "" ? "(none)" : d), (m == "" ? "(none)" : m), (k == "" ? "(none)" : k)
+        sec("Todo", "todo"); sec("In progress", "in-progress"); sec("Testing", "testing")
+        sec("Security check", "security-check"); sec("Waiting human", "waiting-human")
+      }' "$x"
+    printf '## Done (latest 6)\n'
+    awk -F "$TAB" '$3 == "done"' "$x" | sort -r | head -n 6 |
+      awk -F "$TAB" '{ print "- " $2 " · " $4 " · " substr($1, 1, 10) " · " $7 } END { if (NR == 0) print "- (none)" }'
+  } > "$D/board.md"
+  rm -f "$x"
+}
+
+cmd=${1:-}
+if [ $# -gt 0 ]; then shift; fi
+case $cmd in
+  new)    # tk new "<title>" <<'EOF' ...ticket body... EOF
+    [ $# -ge 1 ] || die 'usage: tk new "<title>" <<EOF ...body... EOF'
+    mkdir -p "$D"
+    n=$(ls "$D" | sed -n 's/^T-\([0-9][0-9]*\)\.md$/\1/p' | sort -n | tail -n 1)
+    id=$(printf 'T-%04d' $((10#${n:-0} + 1))); f="$D/$id.md"
+    {
+      printf '# %s · %s\nStatus: todo\nWho: Manager\nNote: -\nUpdated: %s\nCommit: -\nWas: -\n\n' "$id" "$1" "$(now)"
+      if [ ! -t 0 ]; then cat; printf '\n'; fi
+      printf '## Log\n- %s · Manager · created\n' "$(now)"
+    } > "$f"
+    board; echo "$id" ;;
+  set)    # tk set <id> <status> [who] [note]
+    [ $# -ge 2 ] || die 'usage: tk set <id> <status> [who] [note]'
+    f=$(tfile "$1"); s=$2; old=$(get "$f" Status)
+    case $s in
+      todo|in-progress|testing|security-check|waiting-human) ;;
+      *) die "bad status: $s (use todo, in-progress, testing, security-check or waiting-human; finish with: tk done)" ;;
+    esac
+    if [ "$s" = waiting-human ] && [ "$old" != waiting-human ]; then setf "$f" Was "$old"; fi
+    setf "$f" Status "$s"
+    if [ $# -ge 3 ]; then setf "$f" Who "$3"; fi
+    setf "$f" Note "${4:--}"; setf "$f" Updated "$(now)"
+    addlog "$f" "Manager · $old -> $s${3:+ · $3}${4:+ · $4}"
+    board ;;
+  resume) # tk resume <id> "<answer>"
+    [ $# -ge 1 ] || die 'usage: tk resume <id> "<answer>"'
+    f=$(tfile "$1"); was=$(get "$f" Was)
+    [ "$was" != - ] || die "$1 is not waiting"
+    setf "$f" Status "$was"; setf "$f" Was -; setf "$f" Note -; setf "$f" Updated "$(now)"
+    addlog "$f" "Human answered: ${2:-ok} · back to $was"
+    board ;;
+  log)    # tk log <id> "<text>"
+    [ $# -ge 2 ] || die 'usage: tk log <id> "<text>"'
+    f=$(tfile "$1"); addlog "$f" "$2" ;;
+  commit) # tk commit <id> "<why, one line>" <paths...>
+    [ $# -ge 3 ] || die 'usage: tk commit <id> "<why>" <paths...>'
+    f=$(tfile "$1"); id=$1; why=$2; shift 2
+    git add -- "$@"
+    git commit -q -m "$id: $(title "$f")" -m "$why" -- "$@"
+    h=$(git rev-parse --short HEAD)
+    setf "$f" Commit "$h"; setf "$f" Updated "$(now)"
+    addlog "$f" "Manager · commit $h"
+    echo "$h" ;;
+  done)   # tk done <id>
+    [ $# -ge 1 ] || die 'usage: tk done <id>'
+    f=$(tfile "$1"); old=$(get "$f" Status)
+    setf "$f" Status done; setf "$f" Who -; setf "$f" Note -; setf "$f" Was -; setf "$f" Updated "$(now)"
+    addlog "$f" "Manager · $old -> done"
+    board
+    if git rev-parse --git-dir >/dev/null 2>&1; then
+      git add -- "$D" 2>/dev/null || true
+      git commit -q -m "tickets: $1 done" -- "$D" 2>/dev/null || true
+    fi ;;
+  board)  board; cat "$D/board.md" ;;
+  *)      die 'commands: new, set, resume, log, commit, done, board' ;;
+esac
