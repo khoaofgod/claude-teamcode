@@ -19,6 +19,11 @@ Read the reference file when you need it:
 - Keep modules by feature (orders, billing, users), each with a small public surface.
 - Choose the simplest design that meets the brief. No new layer, queue or service until something needs it.
 
+## API and MCP, always
+- Every feature ships with an API and with MCP tools, so both people and agents can use it. The UI, the API and the MCP tools call the same service functions, with the same permission checks, input checks and audit.
+- One MCP tool per action (search, read, create, update, delete, restore, stats), with a clear name, description and input schema. Delete is soft delete.
+- MCP calls log in like API calls, with scoped, revocable tokens. There is no anonymous or all-powerful access.
+
 ## Access
 - Login is checked in one central place (middleware). Everything is denied unless a rule allows it.
 - Permissions are checked on the server, in the service layer, for every action: is this user allowed to do this to this record?
@@ -65,6 +70,9 @@ Read the reference file when you need it:
 
 ## New packages
 Prefer the standard library and what the project already has. Before adding a package, check that it is maintained, widely used, small, and has a license the project can use. Pin its version.
+
+## Delete
+Soft delete first, on every table that holds user or business data, with restore. See database.md.
 
 ## Testing strategy
 - Unit tests for business rules. Integration tests for each API route with a real test database. A few end-to-end tests for the flows that earn money or would hurt most if broken.

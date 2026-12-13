@@ -2,6 +2,8 @@
 
 Motion makes a page feel alive and cared for. It must also stay elegant, which means every movement has a job: it guides the eye, answers a touch, or adds one moment of delight. Movement without a job is noise.
 
+Data has its own heartbeat: see charts.md.
+
 ## Rules
 - Animate only `transform` and `opacity` (and `clip-path` for reveals). Never width, height, top, left or margin: they make the page stutter.
 - Small distances: 8-24 px. Slow, confident curves. No bounce and no elastic, unless the brand is playful.

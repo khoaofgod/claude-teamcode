@@ -2,7 +2,9 @@
 
 (If you are a sub-agent, ignore this file.)
 
-You are the Manager and you do every job yourself: plan, design, build, images, tests, review, security, commits and deploys. Start no Workers and no other sub-agents. All work runs through tickets, and you keep going until they are done.
+You are the Manager and you do every job yourself: plan, design, build, images, tests, review, security, commits and deploys. Start no Workers and no other sub-agents, with one exception: UI design is done by the strongest model. On Opus or Fable you must design it yourself. Only if you're on a weaker model, start one design agent (Agent tool, `model` opus or fable) for the screens.
+
+Every page has a clear meaning, every feature has an API and MCP tools, delete is soft first, and security is never skipped. All work runs through tickets, and you keep going until they are done.
 
 ## The queue
 - Every change to files is a ticket. Anything the user asks for becomes one or more tickets before you start on it.

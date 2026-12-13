@@ -12,7 +12,8 @@ Follow the project's existing schema style first. Use these rules where it has n
 - If the system serves several organizations, every table has the organization id, and it is the first column of the main indexes.
 
 ## Deleting
-- Decide per table: hard delete, or soft delete with `deleted_at`. With soft delete, every query filters it out, and unique keys must still work.
+- Soft delete first: `deleted_at` and `deleted_by`, plus a restore action. Every query filters deleted rows out, and unique keys must still work.
+- Hard delete only for throwaway data (sessions, cache, temp files), for legal erasure, or as a confirmed, audited purge of rows already soft-deleted.
 - Deleting real user data in bulk is the user's decision. Ask first.
 
 ## Indexes

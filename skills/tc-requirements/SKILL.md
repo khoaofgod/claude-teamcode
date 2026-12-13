@@ -43,7 +43,7 @@ Go through this for every feature. Each item that applies needs a decision in th
 - Empty and first-time states: what shows before there is any data?
 - Limits: maximum length, size, count, rate. What happens at the limit?
 - Validation: required fields, formats, duplicates.
-- Delete: soft or hard? What happens to linked data?
+- Delete: soft first. Who can restore or purge, and after how long? What happens to linked data?
 - History: do we need to know who changed what, and when?
 - Two people at once: who wins when both edit the same thing?
 - Notifications: who is told, how, and when?
@@ -51,7 +51,8 @@ Go through this for every feature. Each item that applies needs a decision in th
 - Money: currency, rounding, refunds, tax.
 - Languages: which ones? Where does the translated text come from?
 - Existing data: does old data need to be moved or filled in?
-- Import and export: CSV, PDF, API?
+- Import and export: CSV, PDF?
+- API and MCP: which tools does this feature add, and who may call them?
 - Lists: search, filter, sort and paging.
 - Errors: what does the person see, and what can they do next?
 - Reports: which numbers prove the feature works? These become the charts on the admin page.

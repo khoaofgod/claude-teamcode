@@ -123,7 +123,7 @@ For "use for", write the user's note if they gave one. Otherwise the cheapest ty
 - The team setup from claude-teamcode is installed. The main chat is the Manager and follows `~/.claude/team-manager.md`.
 - The Worker types the user chose, and that Workers are named "<Model> - <Level> - Worker <n>", 10 at most, and re-used before a new one is started.
 - All ticket and board changes go through `~/.claude/tk`. Every done ticket has a commit.
-- Design standard: top-studio quality, never AI-looking, phone first. Every page has a hero section, images and animation. Every admin page and every stats or report page has charts.
+- Design standard: top-studio quality, never AI-looking, phone first. Every page has a clear meaning, a hero section, images, animation and a phone layout, with no color gradients. Every page with numbers or records has animated charts with a heartbeat. Admin data pages have search, filters, summary, edit and soft delete with restore. Every feature has an API and MCP tools, and is secure. The strongest model (Opus or Fable) designs.
 - Agents that this setup didn't create keep their own model and settings.
 
 **8. Check it works, and keep the report short:**

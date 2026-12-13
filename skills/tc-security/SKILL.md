@@ -26,6 +26,9 @@ Access
 - The server never trusts a role, price, user id or owner id sent by the client.
 - Admin pages and admin APIs check the admin role on the server.
 
+- MCP tools run the same login, permission, input, rate-limit and audit checks as the API.
+- Delete is soft. Restore and purge have their own permission checks.
+
 Input and output
 - All input is checked on the server: type, length, range, format.
 - Database queries use parameters. No SQL, shell command, file path or template built from user input.

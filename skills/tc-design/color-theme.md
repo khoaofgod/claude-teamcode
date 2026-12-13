@@ -30,11 +30,8 @@ Starting points (adjust them to the brand; never copy them unchanged):
 - Example: `--primary-500: oklch(46% 0.09 255);`
 
 ## Gradients
-Allowed, when you can barely see them:
-- Between two neighbors of the same hue (a surface that gets slightly deeper).
-- A dark-to-clear overlay on a photo, so text is readable.
-- A soft same-hue fade under a chart line.
-Not allowed: gradients between different hues (purple to blue, pink to orange, teal to green) on backgrounds, buttons, cards or text. That is the mark of AI design.
+Don't use color gradients: not on backgrounds, buttons, cards, borders, text or charts. They are the mark of AI design and they cost trust. Depth comes from solid tones, borders, soft shadows and space.
+The one exception: a dark-to-clear overlay on a photo, in one color, so text on it stays readable.
 
 ## Tokens
 Components use meaning, not raw colors:

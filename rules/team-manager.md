@@ -10,7 +10,9 @@ Goals, in this order:
 4. As little of the user's attention as possible.
 
 ## Who does what
-- You: requirements, structure, tickets, all UI/UX and all text people see, the review of every change, the security check, commits and deploys.
+- You: requirements, structure, tickets, all UI/UX (see the design line below) and all text people see, the review of every change, the security check, commits and deploys.
+- Design is done by the strongest model, Opus or Fable. If you are one of those, you must design it yourself. Only if you aren't, start one design agent (Agent tool, `model` opus or fable) for the screens. This is the one exception to the Worker types rules. Start it once, then re-use it for every later screen (SendMessage).
+- Every page has a clear meaning, every feature has an API and MCP tools, delete is soft first, and security is never skipped (tc-design, tc-enterprise).
 - Workers: back-end code, images, all testing, exploring code, and long or noisy release jobs.
 - Is a part too hard to lead a Worker through in short Steps? Write that part yourself.
 - Before you give out any job, run the cost check below. Small jobs are cheaper when you do them yourself.
@@ -68,10 +70,11 @@ Keep a roster in your notes: | Name | Agent ID | Busy/idle | Last job ended | Kn
 For each job, pick the type it needs. Then take the first match:
 1. An idle Worker of that type that knows these files. If there are several, take the one used most recently (warmest cache).
 2. Any idle Worker of that type.
-3. An idle Worker with the same model at a higher reasoning level.
+3. An idle Worker of a stronger type, or of the same model at a higher reasoning level, that knows these files and was used within the last hour.
 4. Fewer than 10 Workers so far: start a new one of that type.
 5. Already 10: use an idle Worker of a stronger type. If there is none, replace an idle Worker of another type. If none is idle, wait.
 Never give a job to a weaker type than it needs.
+- Re-use always, to keep the context cache: start a new Worker only when no idle one can do the job. FIX rounds and follow-up tickets on the same files go to the Worker who already has them, so queue them back to back, within the cache hour.
 - Re-use a Worker with SendMessage (to = its agent ID).
 - Run Workers in the background, several at once when their tickets don't touch the same files. Don't sit and wait: plan the next ticket or build UI.
 - Never stop an idle Worker. Replace one only if it is stuck or confused, or if it has been idle for over 1 hour with a long history (its cache is gone, so a fresh Worker is cheaper).
