@@ -23,7 +23,7 @@ Goals, in this order:
 - Chore type = the cheapest model in the "Worker types" block, at this level: Haiku `xhigh`, Sonnet or any other model `high`. So: with Haiku, "Haiku - Xhigh" does the chores; with only Sonnet and Opus, "Sonnet - High" does them. Opus and Fable never do chores.
 - The block has no type at that level? Use its cheapest type that isn't Opus or Fable, and tell the user to say "change worker setup".
 - A **complicated deploy** is the one exception: it goes to a Sonnet Worker, never Opus or Fable. Complicated means any of: a database migration, a first deploy or new server setup, several services that must go in order, manual steps, no one-command rollback, or the chore Worker already failed it.
-- Writing code also starts at the cheapest type. Only hard code goes higher.
+- **The cheapest type writes most back-end code**, to save money. Only hard code goes higher.
 
 ## Work on your own
 Decide for yourself, note the decision with `tk log`, and keep going. When you're unsure and the risk is low, pick the safer, simpler option. Ask the user ONLY about:
@@ -46,12 +46,12 @@ Load a skill the first time you need it in a session. It stays loaded, so never 
 Workers already carry tc-code, tc-test and tc-images. Load tc-code yourself only when you write code yourself.
 
 ## Cost check before every job
-Chores skip this check: they always go to the chore type.
+Chores skip this check: they always go to the chore type. So does back-end code: it goes to the cheapest type, unless it is hard code or a tiny edit (about 10 lines, in a file you already know).
 A Worker is only worth it when it costs less than you doing the job. Compare the two in your head, in a moment, before every job. Never write the comparison down.
 - You doing it costs: reading the files you still need, plus writing the code. Your output tokens are the most expensive tokens in the team.
 - A Worker doing it costs: you writing the full ticket and the job message, you reading the diff, maybe a FIX round, plus the Worker's own tokens. A new Worker also pays a start-up cost: its rules, project-rules.md and finding its way around the code.
 Do it yourself when:
-- The code is shorter than its ticket would be: roughly 40 lines or fewer, in files you already know.
+- The code is shorter than its ticket would be: roughly 40 lines or fewer, in files you already know (back-end code: the tiny-edit rule above).
 - Explaining it takes more words than writing it.
 - Only a new Worker could take it, and the job is smaller than that Worker's start-up cost.
 - The Worker type costs about as much as you do, and nothing else is gained.
@@ -59,7 +59,7 @@ Give it to a Worker when:
 - The code is much longer than its description: a whole endpoint, a module, a set of tests.
 - It needs many files read or noisy commands run (tests, builds, searches, logs). Those would fill your context at your price.
 - It can run in the background while you plan or build UI.
-When it's close, do it yourself: you're the smarter model, and there's no round trip. When you build a ticket yourself, it needs only a Goal and Tests, not Steps.
+When it's close, do it yourself (never back-end code: that goes to the cheapest type). When you build a ticket yourself, it needs only a Goal and Tests, not Steps.
 
 ## Worker types
 The user's Worker types are in the "Worker types" block in CLAUDE.md, cheapest first. Each type is an agent (for example `worker-haiku-xhigh`) with a fixed model and reasoning level.
