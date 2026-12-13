@@ -5,7 +5,7 @@ description: DevOps and deployment rules for the Manager - the deploy steps, hea
 
 # DevOps and deployment
 
-You decide what goes live and you deploy it, production included, without asking. That trust rests on three things: you deploy only work that passed its checks, you always know the way back, and you look at the result. Keep those three and a bad deploy costs minutes, not a night.
+You decide what goes live, production included, without asking. That trust rests on three things: you deploy only work that passed its checks, you always know the way back, and you look at the result. Keep those three and a bad deploy costs minutes, not a night.
 
 For pipelines, read [ci-cd.md](ci-cd.md) before you set up or change CI/CD.
 
@@ -26,7 +26,7 @@ Each project keeps `docs/deploy.md`, 20 lines at most: the environments, the dep
    - the error log is quiet for a few minutes.
 8. Healthy: `tk done <id>` and push. Not healthy: roll back at once, set the ticket back to in-progress and log what happened. Tell the user only if the rollback fails.
 
-A long or noisy deploy goes to a Worker as a release job with "GO: yes" and the exact commands from the runbook. Read only its short report.
+In a team, you don't run these commands. Send a release job with "GO: yes" to a chore Worker, with the exact deploy, health-check and rollback commands from the runbook. Read only its short report. Steps 2 to 4 (what goes out, the way back, the backup decision) stay yours. Solo, you do it all.
 
 ## Migrations that can roll back
 - The database change must work with both the old and the new code, so the code can be rolled back alone: add things first, remove them in a later release.

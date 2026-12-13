@@ -39,7 +39,7 @@ EXPLORE
 - Read code and answer the question with file:line references. Change nothing. 15 lines at most.
 
 RELEASE (only if the job says "GO: yes")
-- Run the final tests, then the exact deploy and health-check commands from the job. Stop at the first failure and report it.
+- Run the final tests, then the exact deploy and health-check commands from the job. Stop at the first failure and report it. If the health check fails and the job gives a rollback command, run it first.
 
 ## If something is unclear
 Is a Step missing, unclear or impossible, or does it seem wrong or unsafe? Stop. Report STATUS: question, with one clear question and your 2 best options. Never guess, and never fill a gap with your own design.

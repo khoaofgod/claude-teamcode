@@ -16,14 +16,15 @@ To update later, pull the repo and run `bash install.sh` again (solo: `bash inst
 
 ## How it works
 
-- **The Manager** is the main chat, on a frontier model (for example Opus at xhigh). It talks with you, plans, designs and builds all UI, writes the tickets, reviews every change, runs the security check, commits and deploys. It asks you only about important things: money, data loss, secrets, big product changes.
-- **Workers** are sub-agents on cheaper models. They follow a ticket's Steps exactly: back-end code, images, all testing, exploring code. They never design and never commit.
+- **The Manager** is the main chat, on a frontier model (for example Opus at xhigh). It talks with you, plans, designs and builds all UI, writes the tickets, reviews every change, runs the security check, commits and decides what to deploy. It asks you only about important things: money, data loss, secrets, big product changes.
+- **Workers** are sub-agents on cheaper models. They follow a ticket's Steps exactly: back-end code, images, all testing, deploys, exploring code. They never design and never commit.
 - **A ticket** is a small file with exact Steps, so a weak model can build it right. The `tk` tool keeps the tickets and the board, so no model spends tokens editing them by hand.
 - **Skills** hold the deep knowledge (design, security, DevOps and more). Each one loads only when it's needed, which keeps every session cheap.
+- **Cheap work stays cheap.** Testing, deploys, exploring and images go to the cheapest model: Haiku at xhigh, or Sonnet at high when there is no Haiku. Expensive models are for hard code, UI/UX design, debugging, security, planning and review.
 - **Cost check.** Before every job, the Manager compares the cost of a Worker (the ticket, the review, the Worker's tokens, a new Worker's start-up) with the cost of doing it itself. Small jobs stay with the Manager. Big, long or noisy jobs go to a Worker.
 - **Re-use.** There are 10 Workers at most. The Manager gives a job to an idle Worker before it starts a new one, so that Worker's knowledge and cache are used again.
 
-The flow: wish → brief → tickets → UI (Manager) → build (Worker) → review (Manager) → test (another Worker) → security check (Manager) → commit → deploy → done.
+The flow: wish → brief → tickets → UI (Manager) → build (Worker) → review (Manager) → test (another Worker) → security check (Manager) → commit → deploy (Worker) → done.
 
 ## What's in this repo
 
@@ -79,7 +80,7 @@ Do these in order. Use the scripts; don't write by hand what a script creates.
 
 **3. Run `bash install.sh`** from this repo. It copies the files into `~/.claude` (or `$CLAUDE_CONFIG_DIR`), and moves files from older versions of this setup into `~/.claude/teamcode/backup/`. No bash on this system? Copy the files by hand as the table above shows.
 
-**4. Create the Worker types.** First `~/.claude/teamcode/make-worker.sh --clear`. Then once per Worker:
+**4. Create the Worker types.** Testing and deploys use the cheapest model in the list, at `xhigh` for Haiku and `high` for any other model. If the list has no such type, create it too (only Opus or Fable listed: add `sonnet high`). First `~/.claude/teamcode/make-worker.sh --clear`. Then once per Worker:
 
 ```
 ~/.claude/teamcode/make-worker.sh "<model>" <level>
@@ -113,11 +114,11 @@ Each call writes `~/.claude/agents/worker-<model>-<level>.md` and prints the typ
 @~/.claude/team-manager.md
 
 ## Worker types (cheapest first. To change them, say "change worker setup")
-- worker-haiku-xhigh · "Haiku - Xhigh" · use for: explore, images, release, small builds, simple tests
-- worker-sonnet-high · "Sonnet - High" · use for: bigger builds, hard logic, tests of those
+- worker-haiku-xhigh · "Haiku - Xhigh" · use for: all tests, deploys, explore, images, small builds
+- worker-sonnet-high · "Sonnet - High" · use for: bigger builds, hard logic
 ```
 
-For "use for", write the user's note if they gave one. Otherwise the cheapest type gets the simple jobs and the strongest gets the hard ones. If a model may not be able to see pictures, add "no images jobs".
+For "use for", write the user's note if they gave one. Otherwise the cheapest type gets all tests, deploys and simple jobs, and the strongest gets the hard builds. If a model may not be able to see pictures, add "no images jobs".
 
 **7. Save this to your memory:**
 - The team setup from claude-teamcode is installed. The main chat is the Manager and follows `~/.claude/team-manager.md`.
