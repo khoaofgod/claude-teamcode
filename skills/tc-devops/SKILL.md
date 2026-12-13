@@ -26,7 +26,7 @@ Each project keeps `docs/deploy.md`, 20 lines at most: the environments, the dep
    - the error log is quiet for a few minutes.
 8. Healthy: `tk done <id>` and push. Not healthy: roll back at once, set the ticket back to in-progress and log what happened. Tell the user only if the rollback fails.
 
-In a team, you don't run these commands. Send a release job with "GO: yes" to a chore Worker, with the exact deploy, health-check and rollback commands from the runbook. Read only its short report. Steps 2 to 4 (what goes out, the way back, the backup decision) stay yours. Solo, you do it all.
+In a team, you don't run these commands. Send a release job with "GO: yes" to a chore Worker (a complicated deploy, as your team rules define it: a Sonnet Worker), with the exact deploy, health-check and rollback commands from the runbook. Read only its short report. Steps 2 to 4 (what goes out, the way back, the backup decision) stay yours. Solo, you do it all.
 
 ## Migrations that can roll back
 - The database change must work with both the old and the new code, so the code can be rolled back alone: add things first, remove them in a later release.

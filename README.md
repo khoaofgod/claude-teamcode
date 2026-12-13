@@ -20,7 +20,7 @@ To update later, pull the repo and run `bash install.sh` again (solo: `bash inst
 - **Workers** are sub-agents on cheaper models. They follow a ticket's Steps exactly: back-end code, images, all testing, deploys, exploring code. They never design and never commit.
 - **A ticket** is a small file with exact Steps, so a weak model can build it right. The `tk` tool keeps the tickets and the board, so no model spends tokens editing them by hand.
 - **Skills** hold the deep knowledge (design, security, DevOps and more). Each one loads only when it's needed, which keeps every session cheap.
-- **Cheap work stays cheap.** Testing, deploys, exploring and images go to the cheapest model: Haiku at xhigh, or Sonnet at high when there is no Haiku. Expensive models are for hard code, UI/UX design, debugging, security, planning and review.
+- **Cheap work stays cheap.** Testing, builds, deploys, exploring and images go to the cheapest model: Haiku at xhigh, or Sonnet at high when there is no Haiku. A complicated deploy (migration, new server, several services) goes to Sonnet. Expensive models are for hard code, UI/UX design, debugging, security, planning and review.
 - **Cost check.** Before every job, the Manager compares the cost of a Worker (the ticket, the review, the Worker's tokens, a new Worker's start-up) with the cost of doing it itself. Small jobs stay with the Manager. Big, long or noisy jobs go to a Worker.
 - **Re-use.** There are 10 Workers at most. The Manager gives a job to an idle Worker before it starts a new one, so that Worker's knowledge and cache are used again.
 
@@ -114,11 +114,11 @@ Each call writes `~/.claude/agents/worker-<model>-<level>.md` and prints the typ
 @~/.claude/team-manager.md
 
 ## Worker types (cheapest first. To change them, say "change worker setup")
-- worker-haiku-xhigh · "Haiku - Xhigh" · use for: all tests, deploys, explore, images, small builds
-- worker-sonnet-high · "Sonnet - High" · use for: bigger builds, hard logic
+- worker-haiku-xhigh · "Haiku - Xhigh" · use for: all tests, builds, deploys, explore, images
+- worker-sonnet-high · "Sonnet - High" · use for: hard code, complicated deploys
 ```
 
-For "use for", write the user's note if they gave one. Otherwise the cheapest type gets all tests, deploys and simple jobs, and the strongest gets the hard builds. If a model may not be able to see pictures, add "no images jobs".
+For "use for", write the user's note if they gave one. Otherwise the cheapest type gets all tests, builds and deploys, and the strongest gets hard code and complicated deploys. If a model may not be able to see pictures, add "no images jobs".
 
 **7. Save this to your memory:**
 - The team setup from claude-teamcode is installed. The main chat is the Manager and follows `~/.claude/team-manager.md`.

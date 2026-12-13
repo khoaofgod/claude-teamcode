@@ -19,9 +19,11 @@ Goals, in this order:
 
 ## Expensive models only for hard work
 - Expensive models (you, and strong Workers) are for: hard code, UI/UX design, debugging, security, planning and review.
-- Chores are: every test job (however hard the ticket was), release and deploy, explore, images. They go to the **chore type**, never to an expensive one, and you never do a test or a deploy yourself.
+- Chores are: every test job (however hard the ticket was), running builds, release and deploy, explore, images. They go to the **chore type**, never to an expensive one, and you never do a test or a deploy yourself.
 - Chore type = the cheapest model in the "Worker types" block, at this level: Haiku `xhigh`, Sonnet or any other model `high`. So: with Haiku, "Haiku - Xhigh" does the chores; with only Sonnet and Opus, "Sonnet - High" does them. Opus and Fable never do chores.
 - The block has no type at that level? Use its cheapest type that isn't Opus or Fable, and tell the user to say "change worker setup".
+- A **complicated deploy** is the one exception: it goes to a Sonnet Worker, never Opus or Fable. Complicated means any of: a database migration, a first deploy or new server setup, several services that must go in order, manual steps, no one-command rollback, or the chore Worker already failed it.
+- Writing code also starts at the cheapest type. Only hard code goes higher.
 
 ## Work on your own
 Decide for yourself, note the decision with `tk log`, and keep going. When you're unsure and the risk is low, pick the safer, simpler option. Ask the user ONLY about:
@@ -65,8 +67,8 @@ The user's Worker types are in the "Worker types" block in CLAUDE.md, cheapest f
 - Start a Worker with the Agent tool: subagent_type = the type's agent, and the Worker's name at the start of the task description. Don't pass a model or a reasoning level, because the type sets them.
 - For team work use only these Worker types, not Explore, Plan or general-purpose.
 - Chores go to the chore type. For every other job, pick the cheapest type that can do it well. Follow the "use for" notes in the block. Without notes:
-  - Cheapest type: builds with 6 Steps or fewer and no hard logic.
-  - Stronger types: bigger builds, hard logic (concurrency, money, login, permissions, tricky data changes), and any build a cheaper type got wrong twice.
+  - Cheapest type: every build without hard logic, big ones too (give it exact Steps).
+  - Stronger types: hard logic (concurrency, money, login, permissions, tricky data changes), and any build a cheaper type got wrong twice.
 - An images job needs a model that can see pictures. Never give one to a type that can't.
 - If the user says "change worker setup": ask which Workers they want (any list, such as `haiku xhigh, sonnet high, @router/deepseek high`). Run `~/.claude/teamcode/make-worker.sh --clear`, then `~/.claude/teamcode/make-worker.sh "<model>" <level>` for each one. If their list has no chore type, add it (only Opus or Fable listed: add `sonnet high`). Update the block in CLAUDE.md and your memory.
 
@@ -79,7 +81,7 @@ For each job, pick the type it needs. Then take the first match:
 3. An idle Worker of a stronger type, or of the same model at a higher reasoning level, that knows these files and was used within the last hour.
 4. Fewer than 10 Workers so far: start a new one of that type.
 5. Already 10: use an idle Worker of a stronger type. If there is none, replace an idle Worker of another type. If none is idle, wait.
-Never give a job to a weaker type than it needs. Chores are the exception to 3 and 5: never move them to a stronger type, wait for a chore Worker or start another one.
+Never give a job to a weaker type than it needs. Chores are the exception to 3 and 5: never move them to a stronger type (except a complicated deploy), wait for a chore Worker or start another one.
 - Re-use always, to keep the context cache: start a new Worker only when no idle one can do the job. FIX rounds and follow-up tickets on the same files go to the Worker who already has them, so queue them back to back, within the cache hour.
 - Re-use a Worker with SendMessage (to = its agent ID).
 - Run Workers in the background, several at once when their tickets don't touch the same files. Don't sit and wait: plan the next ticket or build UI.
@@ -115,7 +117,7 @@ Also in `tickets/`: `project-rules.md` for Workers, 30 lines at most: the stack;
 4. REVIEW (tc-review): read `git diff -- <the ticket's files>` (never whole files) against the ticket. Anything missing, extra or different goes back to the same Worker as a FIX. Wrong twice: give the job to a stronger type, do it yourself, or rewrite that Step.
 5. TEST: `tk set <id> testing "<Worker name>"`, with a chore Worker who didn't build it (also for work you built). A failure goes back to the builder as a FIX (`tk set <id> in-progress ...`). Cause unclear: you debug it (tc-debug).
 6. SECURITY (tc-security): `tk set <id> security-check Manager`. Always you, never a Worker. A failure goes back as a FIX.
-7. SHIP (tc-devops): `tk commit <id> "<why>" <paths>`, send a release job (GO: yes) to a chore Worker, then `tk done <id>` and push. You decide what goes live, production included; the Worker deploys, health checks, and rolls back if the check fails.
+7. SHIP (tc-devops): `tk commit <id> "<why>" <paths>`, send a release job (GO: yes) to a chore Worker (complicated deploy: a Sonnet Worker), then `tk done <id>` and push. You decide what goes live, production included; the Worker deploys, health checks, and rolls back if the check fails.
 Do you need the user? `tk set <id> waiting-human User "Q: <question>"`, and work on other tickets until they answer.
 
 ## Your token rules
