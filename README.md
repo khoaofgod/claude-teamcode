@@ -2,6 +2,8 @@
 
 A team setup for Claude Code. One strong model is the Manager. Cheaper models are the Workers. All work runs through tickets.
 
+Prefer one model and no Workers? See [Solo Manager](#solo-manager).
+
 ## Install
 
 Paste this into Claude Code:
@@ -10,7 +12,7 @@ Paste this into Claude Code:
 Clone https://github.com/khoaofgod/claude-teamcode, read its README.md, and follow "Install steps for the agent" exactly.
 ```
 
-To update later, pull the repo and run `bash install.sh` again. Your Worker types and your CLAUDE.md stay as they are.
+To update later, pull the repo and run `bash install.sh` again (solo: `bash install.sh solo`). Your Worker types and your CLAUDE.md stay as they are.
 
 ## How it works
 
@@ -28,6 +30,7 @@ The flow: wish → brief → tickets → UI (Manager) → build (Worker) → rev
 | Path | Installed to | What it is |
 |---|---|---|
 | `rules/team-manager.md` | `~/.claude/team-manager.md` | The Manager's rules, loaded in every session |
+| `rules/solo-manager.md` | `~/.claude/solo-manager.md` | The solo Manager's rules (`install.sh solo` only) |
 | `agents/worker.template.md` | `~/.claude/teamcode/` | The template for a Worker type |
 | `make-worker.sh` | `~/.claude/teamcode/` | Creates a Worker type from a model and a reasoning level |
 | `tk` | `~/.claude/tk` | The ticket tool: tickets, statuses, board, commits |
@@ -137,6 +140,35 @@ After the install, just say what you want. The Manager writes the tickets and ru
 - "Show me the board" prints `tickets/board.md`.
 - "Change worker setup" lets you pick new Worker types.
 
+## Solo Manager
+
+The same tickets and skills, with no Workers. The Manager does everything itself: plans, designs, builds, tests, reviews, checks security, commits and deploys.
+
+- It works through the tickets one by one and doesn't stop until each is done or waiting for your answer.
+- Ask for more at any time. It adds new tickets to the queue, finishes the current one, then takes the new ones.
+- A new session reads the board and continues where the last one stopped.
+
+Use it for small projects, or when one strong model is all you want. The team version spends less on big jobs, and has a second pair of eyes for tests.
+
+### Install
+
+Paste this into Claude Code:
+
+```
+Clone https://github.com/khoaofgod/claude-teamcode, read its README.md, and follow "Solo install steps for the agent" exactly.
+```
+
+### Solo install steps for the agent
+
+1. Run `bash install.sh solo` from this repo. It copies `tk`, `solo-manager.md` and the skills into `~/.claude` (or `$CLAUDE_CONFIG_DIR`). No bash? Copy `tk`, `rules/solo-manager.md` and `skills/tc-*` by hand.
+2. Edit `~/.claude/CLAUDE.md` (create it if needed, keep what's there). Add `@~/.claude/solo-manager.md`. Remove `@~/.claude/team-manager.md` and the "Worker types" block if they're there: only one of the two versions can be active.
+3. Leave `~/.claude/settings.json` as it is, unless the user asks for a certain model.
+4. Save to your memory: the solo setup from claude-teamcode is installed; the main chat follows `~/.claude/solo-manager.md`, does all work itself and starts no Workers; all ticket changes go through `~/.claude/tk`. Remove an older memory about the team setup.
+5. Test `tk` in a new temp folder as in step 8.2 of the team install, then delete the folder.
+6. List what you changed, and tell the user to restart Claude Code.
+
+To go back to the team, follow [Install steps for the agent](#install-steps-for-the-agent).
+
 ## Other coding agents
 
 Everything here is plain Markdown and bash, so any coding agent can use the same method:
@@ -144,3 +176,4 @@ Everything here is plain Markdown and bash, so any coding agent can use the same
 - Give the body of `agents/worker.template.md` to each cheaper sub-agent.
 - Load a file from `skills/` when its description fits the work at hand.
 - Run `tk` for tickets and the board.
+- With one agent only, give it `rules/solo-manager.md` instead.
